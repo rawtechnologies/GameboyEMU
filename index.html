@@ -21,42 +21,37 @@
 <body>
 
 
-        <div id="GAMES_L" class="GAMES" style="height:200px;width:200px;float:left;">
-<table>
-<tr>
-<td>
-	 <img id="CARTRIDGE" alt="GHunter.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Ghunter.png" width="180" height="160" upright="1">
-</td>
-<td>
-	 <img id="CARTRIDGE" alt="PaddleMission.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Paddle.png" width="180" height="160" upright="1">
-</td>
-<tr>
-<td>
- <img id="CARTRIDGE" alt="Labyrinth.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Laby.png" width="180" height="160" upright="1">
-</td>
-<td>
-            <img id="CARTRIDGE" alt="Minesweeper.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Mine.png" width="180" height="160" upright="1">
-</td>
-</table>
+        <div id="GAMES_L" class="GAMES" style="height:200px;width:250px;float:left;padding-left:20px;">
+            <h3>Public Domain ROMs</h3>
+            <select id="rom-select" style="width:100%;margin-bottom:10px;">
+                <option value="GHunter.gb">GHunter</option>
+                <option value="PaddleMission.gb">PaddleMission</option>
+                <option value="Labyrinth.gb">Labyrinth</option>
+                <option value="Minesweeper.gb">Minesweeper</option>
+                <option value="ants.gb">Ant Soldiers</option>
+                <option value="espionage.gb">Espionage</option>
+                <option value="aplanet.gb">Aplanet</option>
+                <option value="ttt.gb">Tic Tac Toe</option>
+                <option value="mc-mrder.gb">MC Murder</option>
+                <option value="moon.gbc">Moon</option>
+                <option value="mrdig.gbc">Mr Dig</option>
+                <option value="qbert.gbc">Qbert</option>
+            </select>
+            <input class="button" type="button" value="Load Built-in ROM" onclick="Insert_Cartridge(document.getElementById('rom-select').value, true);" />
+            <br/><br/>
+            <h3>Load Your Own ROM</h3>
+            <p style="font-size:0.8em;">(Files are processed locally and never uploaded to our servers)</p>
+            <input type="file" id="local-rom-upload" accept=".gb,.gbc" onchange="handleLocalRomUpload(event)" />
         </div>
-       <div id="GAMES_R" class="GAMES" style="height:200px;width:200px;float:right;">
-<table>
-<tr>
-<td>
-         <img id="CARTRIDGE" alt="ants.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/AntSoldiers.png" width="180" height="160" upright="1">
-</td>
-<td>
-         <img id="CARTRIDGE" alt="espionage.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Espionage.png" width="180" height="160" upright="1">
-</td>
-<tr>
-<td>
- <img id="CARTRIDGE" alt="aplanet.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/Aplanet.png" width="180" height="160" upright="1">
-</td>
-<td>
-            <img id="CARTRIDGE" alt="ttt.gb" onclick="Insert_Cartridge(this.alt,true);" src="http://csce.uark.edu/~raw013/PICS/TTT.png" width="180" height="160" upright="1">
-</td>
-</table>
-        </div>
+
+        <script>
+            function handleLocalRomUpload(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    Insert_Local_Cartridge(file, true);
+                }
+            }
+        </script>
 
 <div class ="center">
 <h1 class = "header">rawTech GameBoy Emulator</h1>

@@ -51,24 +51,14 @@ rAMBanks[4] = 16;
 
 var ROMInfo = {};
 
-function ROM_Load(fileName) {
+function _ROM_Init(dataView) {
   BankSwitchCount = 0;    
   ROM = [];
-  var i = 0;
-  var req = new XMLHttpRequest();
-  req.open('GET', fileName, false);
-  req.overrideMimeType('text/plain; charset=x-user-defined');
-  req.send(null);
-  if ((req.readyState==4)/*&&(req.status==200)*/) {
-    var s=req.responseText;
-    i=s.length;
-    while (i--) ROM[i]=s.charCodeAt(i)&0xff;
-    i=0x8000;
-    while (i--) Memory[i]=ROM[i]; // copy 2 banks into memory
-  }
-  else {
-    alert('Error loading ROM: '+fileName);
-  }
+  var i = dataView.byteLength;
+  while (i--) ROM[i]=dataView.getUint8(i);
+  i=0x8000;
+  while (i--) Memory[i]=ROM[i]; // copy 2 banks into memory
+
   // ROM and rAM banks
   ROMInfo.ROMBanks = ROMBanks[ROM[0x148]];
   ROMInfo.rAMBanks = rAMBanks[ROM[0x149]];
@@ -91,7 +81,40 @@ function ROM_Load(fileName) {
     MBC1Mode = 0;
     break;
   }
+}
 
+async function ROM_Load(fileName) {
+  try {
+    const response = await fetch(fileName);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const buffer = await response.arrayBuffer();
+    _ROM_Init(new DataView(buffer));
+  } catch(e) {
+    alert('Error loading ROM: ' + fileName + '\n' + e);
+    throw e;
+  }
+}
+
+async function ROM_Load_Local(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        _ROM_Init(new DataView(e.target.result));
+        resolve();
+      } catch (err) {
+        alert('Error parsing ROM file.\n' + err);
+        reject(err);
+      }
+    };
+    reader.onerror = (e) => {
+      alert('Error loading ROM file.\n' + e);
+      reject(e);
+    };
+    reader.readAsArrayBuffer(file);
+  });
 }
 
 function ROMBankSwitch(bank) {

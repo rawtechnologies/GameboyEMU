@@ -1,0 +1,295 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+<title> rawTech GameBoy Emulator</title>
+
+
+		<script src="js/CPU.js" type="application/x-javascript"></script>
+		<script src="js/MMU.js" type="application/x-javascript"></script>
+		<script src="js/rom.js" type="application/x-javascript"></script>
+		<script src="js/interrupts.js" type="application/x-javascript"></script>
+		<script src="js/input.js" type="application/x-javascript"></script>
+		<script src="js/LCD.js" type="application/x-javascript"></script>
+		<script src="js/LCDtimers.js" type="application/x-javascript"></script>
+		<script src="js/gameboy.js" type="application/x-javascript"></script>
+		<link rel="shortcut icon" href="PICS/favicon.png" />
+		<link rel="stylesheet" type="text/css" href="css/style.css" />
+		<link rel="stylesheet" type="text/css" href="css/gameboy.css" />
+
+</head>
+<body>
+
+
+        <div id="GAMES_L" class="GAMES" style="height:200px;width:250px;float:left;padding-left:20px;">
+            <h3>Public Domain ROMs</h3>
+            <select id="rom-select" style="width:100%;margin-bottom:10px;">
+                <option value="GHunter.gb">GHunter</option>
+                <option value="PaddleMission.gb">PaddleMission</option>
+                <option value="Labyrinth.gb">Labyrinth</option>
+                <option value="Minesweeper.gb">Minesweeper</option>
+                <option value="ants.gb">Ant Soldiers</option>
+                <option value="espionage.gb">Espionage</option>
+                <option value="aplanet.gb">Aplanet</option>
+                <option value="ttt.gb">Tic Tac Toe</option>
+                <option value="mc-mrder.gb">MC Murder</option>
+                <option value="moon.gbc">Moon</option>
+                <option value="mrdig.gbc">Mr Dig</option>
+                <option value="qbert.gbc">Qbert</option>
+            </select>
+            <input class="button" type="button" value="Load Built-in ROM" onclick="Insert_Cartridge(document.getElementById('rom-select').value, true);" />
+            <br/><br/>
+            <h3>Load Your Own ROM</h3>
+            <p style="font-size:0.8em;">(Files are processed locally and never uploaded to our servers)</p>
+            <input type="file" id="local-rom-upload" accept=".gb,.gbc" onchange="handleLocalRomUpload(event)" />
+        </div>
+
+        <script>
+            function handleLocalRomUpload(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    Insert_Local_Cartridge(file, true);
+                }
+            }
+        </script>
+
+<div class ="center">
+<h1 class = "header">rawTech GameBoy Emulator</h1>
+<br/>
+
+<!-- THIS SECTION IS FOR GAMEBOY.CSS DIVS ---------------------------------------------->
+<div id="container">
+  <div id="gameboy">
+    <div id="gameboy-top">
+        <div></div>
+        <div></div>
+        <div><div id="gameboy-top-onoff"><span id="O" style="color:red;">OFF </span>- <span id="I" style=";">ON</span></div></div>
+        <div></div>
+        <div></div>
+        <div class="cl"></div>
+        <div></div>
+    </div>
+
+    <div id="gameboy-bottom">
+
+      <div id="gameboy-screen-border">
+
+        <div id="gameboy-screen-border-text">
+          <div></div>
+          <div>DOT MATRIX WITH STErEO SOUND</div>
+          <div></div>
+          <div class="cl"></div>
+        </div>
+
+        <div id="gameboy-screen-border-battery">
+          <div></div>
+          <div>BATTERY</div>
+        </div>
+
+        <div id="gameboy-screen">
+
+          <div class="border v">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+
+          <div id="game">
+            <div id="t1" class="bloc J anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t2" class="bloc Z anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t3" class="bloc L anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t4" class="bloc Z anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t5" class="bloc J anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t6" class="bloc O anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t7" class="bloc Z anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t8" class="bloc I anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t9" class="bloc L anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="t10" class="bloc I anim">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div id="blink" class="anim"></div>
+          </div>
+
+          <div class="border v">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+
+
+          <div id="next">
+            <div id="cache">
+              <div id="slider" class="anim">
+                <div class="bloc Z" style="top:10px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc L" style="top:50px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc Z" style="top:90px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc J" style="top:130px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc O" style="left:5px;top:170px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc Z" style="top:210px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc I" style="top:240px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc L" style="top:290px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc I" style="top:320px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+                <div class="bloc J" style="top:370px;">
+                  <div></div><div></div><div></div><div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cl"></div>
+
+      </div>
+
+      <div id="gameboy-brand">
+        RAW<i>Tech</i>
+      </div>
+
+      <div>
+        <div id="gameboy-paddle">
+          <div>
+            <div></div><div></div><div></div>
+          </div>
+          <div>
+            <div></div><div></div><div></div>
+          </div>
+          <div><div></div></div>
+          <div>
+            <div></div><div></div><div></div>
+          </div>
+          <div class="cl"></div>
+          <div>
+            <div></div><div></div><div></div>
+          </div>
+        </div>
+
+        <div id="gameboy-buttons">
+          <div id="gameboy-buttons-inset">
+            <div></div><div></div><div class="cl"></div>
+          </div>
+          <span>B(z)</span><span>A(x)</span>
+        </div>
+      </div>
+      <div class="cl"></div>
+<div id="spkcntn">
+      <div id="gameboy-speaker">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+</div>
+      <div id="gameboy-startpause">
+        <div>
+          <div></div>
+          SELECT(s)
+        </div>
+        <div>
+          <div></div>
+          START(a)
+        </div>
+        <div class="cl"></div>
+      </div>
+
+      <div id="gameboy-phones">PHONES</div>
+    </div>
+
+</div>
+<!--------END OF GAMEBOY CSS DIVS---------------------------------------------------------------------------------------------->
+
+<canvas id="screen" width="160" height="144">
+Your browser does not support the HTML5 canvas tag.</canvas>
+</div>
+
+
+<div id="STATUS">Pause</div>
+
+<input class="button" id="FL" type="button" value="Full Screen" onfocus="this.blur();" onclick="launchFullscreen(document.getElementById('screen'));"/>
+<br/>
+</div>
+
+</div>
+<div id="DEBUGGER">
+</div>
+
+
+<script type="application/x-javascript">
+
+var Seconds = 0;
+var Frames  = 0;
+
+function launchFullscreen(element) {
+  if(element.requestFullscreen) {
+    element.requestFullscreen();
+    element.style.width='800px';
+    element.style.height='720px';
+  } else if(element.mozRequestFullScreen) {
+    element.mozRequestFullScreen();
+    element.style.width='800px';
+    element.style.height='720px';
+  } else if(element.webkitRequestFullscreen) {
+    element.webkitRequestFullscreen();
+    element.style.width='800px';
+    element.style.height='720px';
+  } else if(element.msRequestFullscreen) {
+    element.msRequestFullscreen();
+    element.style.width='800px';
+    element.style.height='720px';
+  }
+	document.getElementById("screen").style.top="0px";
+}
+
+function exitFullscreen() {
+    $('screen').style.width='160px';
+    $('screen').style.height='144px';
+}
+
+function Show_Fps() {
+  Frames+=FPS;
+  Seconds++;
+  $('STATUS').innerHTML =
+    'Running: '+FPS+' '+
+    'fps - Average: '+(Frames/Seconds).toFixed(2)+' - '+
+    'Bank switches/s: '+BankSwitchCount;
+  FPS=0;
+  BankSwitchCount=0;
+}
+
+</script>
+
+</body>
+</html>
