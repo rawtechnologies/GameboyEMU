@@ -42,7 +42,7 @@ function Pause() {
   $('STATUS').innerHTML='Pause';       
 }
 
-function Insert_Cartridge(fileName, Start) {
+async function Insert_Cartridge(fileName, Start) {
   Pause();
   Seconds = 0;
   Frames  = 0;
@@ -51,7 +51,23 @@ function Insert_Cartridge(fileName, Start) {
   Start_Interrupts();
   Start_CPU();
   Start_Input();
-  ROM_Load('roms/'+fileName);
+  await ROM_Load('roms/'+fileName);
+  if (Start) Run();
+  else Pause();
+  $('I').style.color ='green';
+  $('O').style.color ='';
+}
+
+async function Insert_Local_Cartridge(file, Start) {
+  Pause();
+  Seconds = 0;
+  Frames  = 0;
+  Start_Memory();
+  Start_LCD();
+  Start_Interrupts();
+  Start_CPU();
+  Start_Input();
+  await ROM_Load_Local(file);
   if (Start) Run();
   else Pause();
   $('I').style.color ='green';
